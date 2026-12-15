@@ -1,0 +1,13 @@
+# 源码与脚本统一 LF：run.sh 的 shebang 若变成 CRLF，Linux 上会报 bash\r 无法启动
+* text=auto eol=lf
+
+# 二进制文件不做换行转换
+*.docx binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.zip binary
+*.gz binary
+vendor/xgconsole/*/xgconsole binary
+tools/_bench/xgconsole binary

@@ -1,0 +1,24 @@
+# 运行输出与临时产物（日志与报告都写在 output/ 下）
+output/
+*.tmp
+
+# 真实巡检报告样例（含内网主机信息与库内数据，不随源码公开）
+examples/
+
+# 构建报告骨架用的源模板（约 10MB，非运行时必需；构建脚本为 tools/build_skeleton.py）
+templates/
+
+# 本机基准测试包装脚本（含个人机器绝对路径）
+tools/_bench/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 编辑器与系统文件
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

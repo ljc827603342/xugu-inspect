@@ -1,0 +1,289 @@
+{
+  "version": {
+    "parts": [
+      {
+        "stdout": "XuguDB Linux Console GA V2.2.15\n\nCopyright (c) 2002-2026 Chengdu Xugu Weiye Technology Co.,Ltd.  All rights reserved.\n\nConnect to 203.0.113.105:15188 SYSTEM SYSDBA. Connect ok.\n\nSQL>show version;\n\n+------------------------------------------+\n|  VERSION_INFO                            |\n+------------------------------------------+\n|  XuguDB 12.8.5 (build 20260521, x86_64)  |\n+------------------------------------------+\n\n(1 row)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show build_time;\n\n+----------------------+\n|  BUILD_TIME          |\n+----------------------+\n|  2026-05-21 10:12:33 |\n+----------------------+\n\n(1 row)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show db_kernel;\n\n+---------------------------+\n|  DB_KERNEL                |\n+---------------------------+\n|  12.8.5-20260521-x86_64   |\n+---------------------------+\n\n(1 row)\nUse time:1 ms.\n"
+      }
+    ]
+  },
+  "objects": {
+    "parts": [
+      {
+        "stdout": "SQL>select d.db_name as \"库名\", decode(o.obj_type, 5, '表', 7, '过程或函数', 9, '视图') as \"对象类型\", count(*) as \"对象数量\" from sys_objects o join sys_databases d on o.db_id = d.db_id group by d.db_name, o.obj_type order by d.db_name, o.obj_type;\n\n+----------+--------------+-----------+\n|  库名    |  对象类型    |  对象数量 |\n+----------+--------------+-----------+\n|  OC      |  表          |  862      |\n|  OC      |  视图        |  41       |\n|  OC      |  过程或函数  |  17       |\n|  PORTAL  |  表          |  1204     |\n|  PORTAL  |  视图        |  63       |\n|  PORTAL  |  过程或函数  |  28       |\n|  PORTAL  |  序列值      |  12       |\n|  PORTAL  |  触发器      |  6        |\n|  SYSTEM  |  表          |  128      |\n|  SYSTEM  |  包          |  9        |\n|  SYSTEM  |  公共同义词  |  15       |\n+----------+--------------+-----------+\n\n(11 rows)\nUse time:9 ms.\n"
+      }
+    ]
+  },
+  "storage": {
+    "parts": [
+      {
+        "stdout": "SQL>select d.db_name as \"库名\", count(*)*8/1024.0 as \"存储(GB)\" from sys_databases d join sys_gstores g on d.db_id = g.db_id group by d.db_name order by d.db_name;\n\n+----------+-----------+\n|  库名    |  存储(GB) |\n+----------+-----------+\n|  OC      |  74.25    |\n|  PORTAL  |  186.50   |\n|  SYSTEM  |  2.50     |\n+----------+-----------+\n\n(3 rows)\nUse time:6 ms.\n"
+      },
+      {
+        "stdout": "SQL>select d.db_name as \"库名\", count(*)*8/1024.0 as \"存储(GB)\" from sys_tables t join sys_databases d on t.db_id = d.db_id join sys_gstores g on d.db_id = g.db_id and t.gsto_no = g.head_no group by d.db_name;\n\n+----------+-----------+\n|  库名    |  存储(GB) |\n+----------+-----------+\n|  OC      |  48.50    |\n|  PORTAL  |  120.25   |\n|  SYSTEM  |  1.50     |\n+----------+-----------+\n\n(3 rows)\nUse time:4 ms.\n"
+      },
+      {
+        "stdout": "SQL>select d.db_name as \"库名\", count(*)*8/1024.0 as \"存储(GB)\" from sys_indexes i join sys_databases d on i.db_id = d.db_id join sys_gstores g on d.db_id = g.db_id and i.gsto_no = g.head_no group by d.db_name;\n\n+----------+-----------+\n|  库名    |  存储(GB) |\n+----------+-----------+\n|  OC      |  18.25    |\n|  PORTAL  |  42.50    |\n|  SYSTEM  |  0.75     |\n+----------+-----------+\n\n(3 rows)\nUse time:4 ms.\n"
+      },
+      {
+        "stdout": "SQL>select d.db_name as \"库名\", count(*)*8/1024.0 as \"存储(GB)\" from sys_partis p join sys_databases d on p.db_id = d.db_id join sys_gstores g on d.db_id = g.db_id and p.gsto_nos = g.head_no group by d.db_name;\n\n+----------+-----------+\n|  库名    |  存储(GB) |\n+----------+-----------+\n|  OC      |  4.00     |\n|  PORTAL  |  12.50    |\n+----------+-----------+\n\n(2 rows)\nUse time:3 ms.\n"
+      },
+      {
+        "stdout": "SQL>select d.db_name as \"库名\", count(*)*8/1024.0 as \"存储(GB)\" from sys_idx_partis ip join sys_databases d on ip.db_id = d.db_id join sys_gstores g on d.db_id = g.db_id and ip.gsto_nos = g.head_no group by d.db_name;\n\n+----------+-----------+\n|  库名    |  存储(GB) |\n+----------+-----------+\n|  OC      |  1.50     |\n|  PORTAL  |  3.25     |\n+----------+-----------+\n\n(2 rows)\nUse time:3 ms.\n"
+      },
+      {
+        "stdout": "SQL>select d.db_name as \"库名\",\n       count(*)*8/1024.0 as \"存储(GB)\"\nfrom sys_databases d\njoin sys_gstores g on d.db_id = g.db_id\nwhere exists (\n    select 1\n    from sys_partis p\n    join sys_subpartis s on p.db_id = s.db_id and p.table_id = s.table_id\n    where p.db_id = g.db_id and g.head_no = format_gsto_nos(p.gsto_nos, s.subparti_no)\n)\ngroup by d.db_name\norder by d.db_name;\n\n+--------+--------+\n|  库名      |  存储(GB)  |\n+--------+--------+\n|  PORTAL  |  0.25    |\n+--------+--------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>select d.db_name as \"库名\",\n       count(*)*8/1024.0 as \"存储(GB)\"\nfrom sys_databases d\njoin sys_gstores g on d.db_id = g.db_id\nwhere exists (\n    select 1\n    from sys_idx_partis ip\n    join sys_indexes i on ip.db_id = i.db_id and ip.index_id = i.index_id\n    join sys_subpartis s on s.db_id = i.db_id and s.table_id = i.table_id\n    where ip.db_id = g.db_id and g.head_no = format_gsto_nos(ip.gsto_nos, s.subparti_no)\n)\ngroup by d.db_name\norder by d.db_name;\n\n+--------+--------+\n|  库名      |  存储(GB)  |\n+--------+--------+\n|  PORTAL  |  0.13    |\n+--------+--------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>select d.db_name as \"库名\", count(*)*8/1024.0 as \"存储(GB)\" from sys_lobs l join sys_databases d on l.db_id = d.db_id join sys_gstores g on d.db_id = g.db_id and l.lob_gstos = g.head_no group by d.db_name;\n\n+----------+-----------+\n|  库名    |  存储(GB) |\n+----------+-----------+\n|  OC      |  0.50     |\n|  PORTAL  |  1.75     |\n+----------+-----------+\n\n(2 rows)\nUse time:3 ms.\n"
+      }
+    ]
+  },
+  "license": {
+    "parts": [
+      {
+        "stdout": "XuguDB Linux Console GA V2.2.15\n\nCopyright (c) 2002-2026 Chengdu Xugu Weiye Technology Co.,Ltd.  All rights reserved.\n\nConnect to 203.0.113.105:15188 SYSTEM SYSDBA. Connect ok.\n\nSQL>select get_license_remain_days();\n\n+--------------------------+\n|  GET_LICENSE_REMAIN_DAYS |\n+--------------------------+\n|  186                     |\n+--------------------------+\n\n(1 row)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show license_type;\n\n+----------------+\n|  LICENSE_TYPE  |\n+----------------+\n|  3             |\n+----------------+\n\n(1 row)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "XuguDB Linux Console GA V2.2.15\n\nCopyright (c) 2002-2026 Chengdu Xugu Weiye Technology Co.,Ltd.  All rights reserved.\n\nConnect to 203.0.113.105:15188 SYSTEM SYSDBA. Connect ok.\n\nSQL>show license_info;\n\n授权类型    : 企业版\n授权用户    : 某某单位\n授权节点数  : 5\n授权起始日  : 2026-04-26\n授权到期日  : 2027-04-25\n授权剩余天数: 186\n授权功能项  : 分布式集群、并行查询、审计、加密\n"
+      }
+    ]
+  },
+  "clusters": {
+    "parts": [
+      {
+        "stdout": "SQL>show clusters;\n\n+---------+------------+---------+--------------+---------+\n|  NODE_ID |  NODE_NAME |  ROLE   |  NODE_STATE  |  STATUS |\n+---------+------------+---------+--------------+---------+\n|  1       |  node1     |  MASTER |  2           |  正常   |\n|  2       |  node2     |  SLAVE  |  2           |  正常   |\n|  3       |  node3     |  SLAVE  |  2           |  正常   |\n+---------+------------+---------+--------------+---------+\n\n(3 rows)\nUse time:2 ms.\n"
+      },
+      {
+        "stdout": "SQL>show cluster_fault_level;\n\n+-----------------------+\n|  CLUSTER_FAULT_LEVEL  |\n+-----------------------+\n|  0                    |\n+-----------------------+\n\n(1 row)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>select nodeid, disk_r_n, disk_r_bytes, disk_w_n, disk_w_bytes, net_r_bytes, net_w_bytes, min_trans_id, max_trans_id, max_trans_id-min_trans_id as \"事务号差\" from sys_all_run_info;\n\n+--------+----------+----------+-------------+-------------+--------------+--------------+------+\n|  NODEID  |  DISK_R_N  |  DISK_W_N  |  NET_R_BYTES  |  NET_W_BYTES  |  MIN_TRANS_ID  |  MAX_TRANS_ID  |  事务号差  |\n+--------+----------+----------+-------------+-------------+--------------+--------------+------+\n|  1       |  1204      |  860       |  18273645     |  9201834      |  88000         |  88120         |  1   |\n|  2       |  980       |  742       |  15263748     |  8102934      |  87990         |  88118         |  0   |\n|  3       |  1105      |  690       |  17283940     |  8820193      |  87995         |  88119         |  0   |\n+--------+----------+----------+-------------+-------------+--------------+--------------+------+\n\n(3 rows)\nUse time:1 ms.\n"
+      }
+    ]
+  },
+  "tablespaces": {
+    "parts": [
+      {
+        "stdout": "SQL>select * from sys_all_tablespaces where media_error = 'T';\n\n(0 rows)\nUse time:3 ms.\n"
+      }
+    ]
+  },
+  "object_valid": {
+    "parts": [
+      {
+        "stdout": "SQL>select d.db_id, d.db_name, p.user_id, s.schema_name, p.proc_name as obj_name, 'PROCEDURE' as obj_type, to_char(p.define||'/') as re_sql from sys_procedures p, sys_databases d, sys_schemas s where p.db_id = d.db_id and p.valid = 'F' union all ... order by db_id, schema_name, obj_name;\n\n+-------+---------+---------+-------------+----------+-----------+-----------------------------------------------------------+\n| DB_ID | DB_NAME | USER_ID | SCHEMA_NAME | OBJ_NAME | OBJ_TYPE  | RE_SQL                                                    |\n+-------+---------+---------+-------------+----------+-----------+-----------------------------------------------------------+\n| 1     | SYSTEM  | 3       | PUBLIC      | PKG_SYNC | PROCEDURE | create or replace procedure pkg_sync as begin null; end;  |\n+-------+---------+---------+-------------+----------+-----------+-----------------------------------------------------------+\n\n(1 row)\nUse time:12 ms.\n"
+      }
+    ]
+  },
+  "gstores": {
+    "parts": [
+      {
+        "stdout": "SQL>select store_sta, store_num, count(*) as \"数量\" from sys_gstores group by store_sta, store_num order by store_sta, store_num;\n\n+------------+------------+--------+\n|  STORE_STA |  STORE_NUM |  数量  |\n+------------+------------+--------+\n|  1         |  1         |  942   |\n+------------+------------+--------+\n\n(1 row)\nUse time:7 ms.\n"
+      },
+      {
+        "stdout": "SQL>show default_copy_num;\n\n+------------------+\n|  DEFAULT_COPY_NUM  |\n+------------------+\n|  1                 |\n+------------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      }
+    ]
+  },
+  "sessions": {
+    "parts": [
+      {
+        "stdout": "SQL>select nodeid 节点号, user_name 访问用户, ip 访问IP, db_name 登录库名, start_t 登录时间, decode(status,112,'IDLE',114,'Running') 运行状态, auto_commit 自动提交, curr_tid 当前事务号, trans_start_t 事务开始时间, nvl(timestampdiff(second, trans_start_t, sysdate),0)||'秒' as 事务执行时长 from sys_all_sessions order by 事务执行时长 desc limit 10;\n\n+-----+--------+------------+--------+---------------------+---------+------+-------+---------------------+--------+\n|  节点号  |  访问用户    |  访问IP        |  登录库名    |  登录时间                 |  运行状态     |  自动提交  |  当前事务号  |  事务开始时间               |  事务执行时长  |\n+-----+--------+------------+--------+---------------------+---------+------+-------+---------------------+--------+\n|  1    |  APP     |  203.0.113.31  |  PORTAL  |  2026-10-20 08:11:02  |  Running  |  TRUE  |  88123  |  2026-10-20 09:05:44  |  812秒    |\n|  3    |  SYSDBA  |  203.0.113.20  |  SYSTEM  |  2026-10-20 09:00:00  |  IDLE     |  TRUE  |  0      |  -                    |  0秒      |\n|  2    |  APP     |  203.0.113.32  |  OC      |  2026-10-20 08:45:31  |  IDLE     |  TRUE  |  0      |  -                    |  0秒      |\n+-----+--------+------------+--------+---------------------+---------+------+-------+---------------------+--------+\n\n(3 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>select d.db_id, d.db_name, count(*) as \"连接数\" from sys_all_sessions s join sys_databases d on s.db_id = d.db_id group by d.db_id, d.db_name order by d.db_id, d.db_name;\n\n+-------+---------+-----+\n|  DB_ID  |  DB_NAME  |  连接数  |\n+-------+---------+-----+\n|  1      |  SYSTEM   |  3    |\n|  2      |  PORTAL   |  12   |\n|  3      |  OC       |  7    |\n+-------+---------+-----+\n\n(3 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>select nodeid, count(*) as \"连接数\" from sys_all_sessions group by nodeid order by nodeid;\n\n+--------+-----+\n|  NODEID  |  连接数  |\n+--------+-----+\n|  1       |  9    |\n|  2       |  8    |\n|  3       |  5    |\n+--------+-----+\n\n(3 rows)\nUse time:1 ms.\n"
+      }
+    ]
+  },
+  "memory": {
+    "parts": [
+      {
+        "stdout": "SQL>select mem_size/1024/1024 as \"MEM_SIZE(MB)\", * from sys_all_thd_status order by mem_size desc limit 10;\n\n+--------------+------------+---------+---------+------------+----------+--------+\n| MEM_SIZE(MB) | MEM_SIZE   | THD_ID  | NODE_ID | USER_NAME  | DB_NAME  | STATUS |\n+--------------+------------+---------+---------+------------+----------+--------+\n| 256.00       | 268435456  | 12      | 1       | APP        | PORTAL   | ACTIVE |\n| 128.00       | 134217728  | 18      | 2       | APP        | OC       | ACTIVE |\n| 64.00        | 67108864   | 21      | 1       | SYSDBA     | SYSTEM   | IDLE   |\n+--------------+------------+---------+---------+------------+----------+--------+\n\n(3 rows)\nUse time:6 ms.\n"
+      },
+      {
+        "stdout": "SQL>select mem_size/1024/1024 as \"MEM_SIZE(MB)\", NODEID, SESSION_ID, USER_ID, USER_NAME, CURR_USER_ID, CURR_USER_NAME, SCHEMA_ID, SCHEMA, DB_ID, DB_NAME, IP, START_T, VISIT_T, STATUS, CURR_TID, CURR_CID, AUTO_COMMIT, TRANS_START_T, CMD_START_T from sys_all_sessions order by mem_size desc limit 10;\n\n+--------------+--------+------------+-----------+---------+------------+--------+\n|  MEM_SIZE(MB)  |  NODEID  |  SESSION_ID  |  USER_NAME  |  DB_NAME  |  IP          |  STATUS  |\n+--------------+--------+------------+-----------+---------+------------+--------+\n|  128.00        |  1       |  88123       |  APP        |  PORTAL   |  203.0.113.31  |  114     |\n|  32.00         |  3       |  88124       |  SYSDBA     |  SYSTEM   |  203.0.113.20  |  112     |\n+--------------+--------+------------+-----------+---------+------------+--------+\n\n(2 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>select *, (targ_value::bigint/1024/1024)||'MB' as \"监控值\" from sys_all_monitors where targ_name like '%mem%' order by targ_value::bigint desc;\n\n+----------------+------------+--------+\n|  TARG_NAME       |  TARG_VALUE  |  监控值     |\n+----------------+------------+--------+\n|  MEM_POOL_TOTAL  |  4294967296  |  4096MB  |\n|  MEM_POOL_USED   |  3221225472  |  3072MB  |\n|  MEM_SORT_AREA   |  134217728   |  128MB   |\n|  MEM_HASH_AREA   |  67108864    |  64MB    |\n+----------------+------------+--------+\n\n(4 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>select * from sys_all_mem_status;\n\n+---------+-------------+-------------+-------------+----------------+---------------+--------------+--------------+----------+\n| NODE_ID | MEM_TOTAL   | MEM_USED    | MEM_FREE    | TOTAL_SWAP_MEM | FREE_SWAP_MEM | PEAK_SGA_MEM | SGA_BLK_SIZE | SWAP_MEM |\n+---------+-------------+-------------+-------------+----------------+---------------+--------------+--------------+----------+\n| 1       | 68719476736 | 51539607552 | 17179869184 | 8589934592     | 8589934592    | 482344       | 8192         | 0        |\n| 2       | 68719476736 | 47244640256 | 21474836480 | 8589934592     | 8589934592    | 470000      | 8192         | 0        |\n| 3       | 68719476736 | 45097156608 | 23622320128 | 8589934592     | 8589934592    | 460000      | 8192         | 0        |\n+---------+-------------+-------------+-------------+----------------+---------------+--------------+--------------+----------+\n\n(3 rows)\nUse time:7 ms.\n"
+      }
+    ]
+  },
+  "datafiles": {
+    "parts": [
+      {
+        "stdout": "SQL>select * from sys_all_datafiles;\n\n+-----------+--------------+--------------+-------------+----------+\n|  FILE_ID  |  FILE_NAME   |  SPACE_NAME  |  FILE_SIZE  |  STATUS  |\n+-----------+--------------+--------------+-------------+----------+\n|  1        |  data1.dbf   |  SYSTEM      |  51200      |  1       |\n|  2        |  data2.dbf   |  SYSTEM      |  51200      |  1       |\n|  3        |  portal1.dbf |  PORTAL      |  81920      |  1       |\n|  4        |  portal2.dbf |  PORTAL      |  40960      |  1       |\n+-----------+--------------+--------------+-------------+----------+\n\n(4 rows)\nUse time:3 ms.\n"
+      },
+      {
+        "stdout": "SQL>show dir '/';\n\n/ssd02/ljc/XuguDB/Server/XHOME/CATA\n  XUGU.CTL\n  XUGU.ENC\n  UNDO.SYS\n/ssd02/ljc/XuguDB/Server/XHOME/DATA\n  DATA1.DBF\n  DATA2.DBF\n/ssd02/ljc/XuguDB/Server/XHOME/TEMP\n  TEMP1.DBF\n  TEMP2.DBF\n"
+      }
+    ]
+  },
+  "fragmentation": {
+    "parts": [
+      {
+        "stdout": "XuguDB Linux Console GA V2.2.15\n\nCopyright (c) 2002-2026 Chengdu Xugu Weiye Technology Co.,Ltd.  All rights reserved.\n\nConnect to 203.0.113.105:15188 SYSTEM SYSDBA. Connect ok.\n\nSQL>select db.db_name as \"库名\", scm.schema_name as \"模式名\", tb.table_name as \"表名\", to_number(case when sum(row_num)+sum(del_num) > 0 then sum(del_num)*100.0/(sum(row_num)+sum(del_num)) else 0 end) as \"碎片率\", count(distinct gsto.gsto_no)*8/1024.0 as \"表存储(GB)\", 'alter table '||CHR(34)||scm.schema_name||CHR(34)||'.'||CHR(34)||tb.table_name||CHR(34)||' rebuild heap'||CHR(59) as \"重整SQL\"\nfrom sys_databases db\njoin sys_schemas scm on db.db_id = scm.db_id\njoin sys_tables tb on tb.schema_id = scm.schema_id\n                  and tb.db_id = scm.db_id\njoin sys_gstores gsto on tb.gsto_no = gsto.head_no\njoin sys_all_stores sto on gsto.gsto_no = sto.gsto_no\n                       and gsto.node_id1 = sto.nodeid\ngroup by db.db_name, scm.schema_name, tb.table_name\nhaving to_number(case when sum(row_num)+sum(del_num) > 0 then sum(del_num)*100.0/(sum(row_num)+sum(del_num)) else 0 end) > 50\norder by db.db_name, to_number(case when sum(row_num)+sum(del_num) > 0 then sum(del_num)*100.0/(sum(row_num)+sum(del_num)) else 0 end) desc;\n\n+--------+--------+-----------------+--------+-------------+---------------------------------------------------+\n| 库名   | 模式名 | 表名            | 碎片率 | 表存储(GB)  | 重整SQL                                           |\n+--------+--------+-----------------+--------+-------------+---------------------------------------------------+\n| PORTAL | APP    | T_ORDER_HISTORY | 88.5   | 24.75       | alter table \"APP\".\"T_ORDER_HISTORY\" rebuild heap; |\n| OC     | APP    | T_LOG_DETAIL    | 61.2   | 8.125       | alter table \"APP\".\"T_LOG_DETAIL\" rebuild heap;    |\n+--------+--------+-----------------+--------+-------------+---------------------------------------------------+\n\n(2 rows)\nUse time:12 ms.\n\n"
+      }
+    ]
+  },
+  "temp_space": {
+    "parts": [
+      {
+        "stdout": "SQL>select nodeid, path, file_no, max_size, step_size, curr_size from sys_all_datafiles where PATH like '%TEMP%';\n\n+--------+-----------------------------------------------+---------+----------+-----------+-----------+\n|  NODEID  |  PATH                                           |  FILE_NO  |  MAX_SIZE  |  STEP_SIZE  |  CURR_SIZE  |\n+--------+-----------------------------------------------+---------+----------+-----------+-----------+\n|  1       |  /ssd02/ljc/XuguDB/Server/XHOME/TEMP/TEMP1.DBF  |  1        |  10240     |  2048       |  2048       |\n|  1       |  /ssd02/ljc/XuguDB/Server/XHOME/TEMP/TEMP2.DBF  |  2        |  10240     |  2048       |  2048       |\n+--------+-----------------------------------------------+---------+----------+-----------+-----------+\n\n(2 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show def_temp_space_size;\n\n+---------------------+\n|  DEF_TEMP_SPACE_SIZE  |\n+---------------------+\n|  2048                 |\n+---------------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      }
+    ]
+  },
+  "binlog": {
+    "parts": [
+      {
+        "stdout": "SQL>select db_id, db_name, reg_modify from sys_databases;\n\n+-------+-----------+------------+\n|  DB_ID  |  DB_NAME    |  REG_MODIFY  |\n+-------+-----------+------------+\n|  1      |  SYSTEM     |  <NULL>      |\n|  3      |  SYNC_TEST  |  T           |\n|  4      |  AI_RPA     |  <NULL>      |\n+-------+-----------+------------+\n\n(3 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>select * from sys_streams order by db_id, subs_id, parti_no;\n\n+-------+---------+----------+---------+\n|  DB_ID  |  SUBS_ID  |  PARTI_NO  |  FILE_NO  |\n+-------+---------+----------+---------+\n|  3      |  1        |  0         |  120      |\n|  3      |  1        |  1         |  118      |\n+-------+---------+----------+---------+\n\n(2 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>select * from sys_modify_logs order by db_id, parti_no;\n\n+-------+----------+-------------+\n|  DB_ID  |  PARTI_NO  |  MAX_FILE_NO  |\n+-------+----------+-------------+\n|  3      |  0         |  120          |\n|  3      |  1         |  119          |\n+-------+----------+-------------+\n\n(2 rows)\nUse time:1 ms.\n"
+      }
+    ]
+  },
+  "params": {
+    "parts": [
+      {
+        "stdout": "SQL>show task_thd_num;\n\n+--------------+\n|  TASK_THD_NUM  |\n+--------------+\n|  64            |\n+--------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show data_buff_mem;\n\n+---------------+\n|  DATA_BUFF_MEM  |\n+---------------+\n|  71680          |\n+---------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show system_sga_mem;\n\n+----------------+\n|  SYSTEM_SGA_MEM  |\n+----------------+\n|  20480           |\n+----------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show max_hash_size;\n\n+---------------+\n|  MAX_HASH_SIZE  |\n+---------------+\n|  300000000      |\n+---------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show min_hash_size;\n\n+---------------+\n|  MIN_HASH_SIZE  |\n+---------------+\n|  1000           |\n+---------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show max_hash_mem;\n\n+--------------+\n|  MAX_HASH_MEM  |\n+--------------+\n|  4096          |\n+--------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show max_malloc_once;\n\n+-----------------+\n|  MAX_MALLOC_ONCE  |\n+-----------------+\n|  1024             |\n+-----------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show max_task_mem;\n\n+-----------------+\n|  MAX_TASK_MEM  |\n+-----------------+\n|  0                |\n+-----------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show max_loop_num;\n\n+--------------+\n|  MAX_LOOP_NUM  |\n+--------------+\n|  1000000       |\n+--------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show def_data_space_size;\n\n+---------------------+\n|  DEF_DATA_SPACE_SIZE  |\n+---------------------+\n|  51200                |\n+---------------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show def_temp_space_size;\n\n+---------------------+\n|  DEF_TEMP_SPACE_SIZE  |\n+---------------------+\n|  2048                 |\n+---------------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show def_undo_space_size;\n\n+---------------------+\n|  DEF_UNDO_SPACE_SIZE  |\n+---------------------+\n|  10240                |\n+---------------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show def_redo_file_size;\n\n+--------------------+\n|  DEF_REDO_FILE_SIZE  |\n+--------------------+\n|  20480               |\n+--------------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show def_file_step_size;\n\n+--------------------+\n|  DEF_FILE_STEP_SIZE  |\n+--------------------+\n|  2048                |\n+--------------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show max_temp_space_size;\n\n+---------------------+\n|  MAX_TEMP_SPACE_SIZE  |\n+---------------------+\n|  10240                |\n+---------------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show datafile_write_through;\n\n+------------------------+\n|  DATAFILE_WRITE_THROUGH  |\n+------------------------+\n|  false                   |\n+------------------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show max_trans_modify;\n\n+------------------+\n|  MAX_TRANS_MODIFY  |\n+------------------+\n|  1000000           |\n+------------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show enable_node_degrade;\n\n+-----------------------+\n|  ENABLE_NODE_DEGRADE  |\n+-----------------------+\n|  true                 |\n+-----------------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show reg_command;\n\n+---------------+\n|  REG_COMMAND  |\n+---------------+\n|  false        |\n+---------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show def_compatible_mode;\n\n+-----------------------+\n|  DEF_COMPATIBLE_MODE  |\n+-----------------------+\n|  NONE                 |\n+-----------------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      }
+    ]
+  },
+  "resend": {
+    "parts": [
+      {
+        "stdout": "SQL>select * from sys_all_monitors where targ_name in ('RESEND_MSG_NUM','DISCARD_MSG_NUM');\n\n+-----------------+------------+\n|  TARG_NAME        |  TARG_VALUE  |\n+-----------------+------------+\n|  RESEND_MSG_NUM   |  12          |\n|  DISCARD_MSG_NUM  |  0           |\n+-----------------+------------+\n\n(2 rows)\nUse time:1 ms.\n"
+      }
+    ]
+  },
+  "logs": {
+    "parts": [
+      {
+        "stdout": "SQL>select * from sys_all_error_log where err_code like '%19002%' and ex_time >= add_months(now(), -6);\n\n(0 rows)\nUse time:2 ms.\n"
+      },
+      {
+        "stdout": "SQL>select err_code as \"错误代码\", err_no as \"错误编号\", count(*) as \"出现次数\" from sys_all_error_log where ex_time >= add_months(now(), -6) group by err_code, err_no order by count(*) desc;\n\n+-------+------+------+\n|  错误代码   |  错误编号  |  出现次数  |\n+-------+------+------+\n|  3010   |  39    |  88    |\n|  19132  |  90    |  25    |\n|  13001  |  12    |  1     |\n|  18012  |  168   |  1     |\n+-------+------+------+\n\n(4 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>show exclude_errno;\n\n+---------------+\n|  EXCLUDE_ERRNO  |\n+---------------+\n|  12             |\n+---------------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>select nodeid as \"节点号\", event_type as \"事件类型\", substr(event_time,1,10) as \"日期\", count(*) as \"数量\" from sys_all_event_log where event_type in ('CLU_EVENT','EXCEPTION','IB_ERR','KILL_TRANS','MEDIA_ERR','REPAIR','PERAIR_ERR','REPAIR_CRASH','SYS_EXIT','SYS_START','SYS_START_ERR') and event_time >= add_months(now(), -6) group by nodeid, event_type, substr(event_time,1,10) order by nodeid, count(*) desc;\n\n+-----+-----------+------------+----+\n|  节点号  |  事件类型       |  日期          |  数量  |\n+-----+-----------+------------+----+\n|  1    |  SYS_START  |  2026-10-20  |  1   |\n|  1    |  CLU_EVENT  |  2026-10-20  |  2   |\n+-----+-----------+------------+----+\n\n(2 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>select nodeid as \"节点号\", trace_type as \"跟踪类型\", trace_time as \"跟踪时间\", trace_str as \"跟踪信息\" from sys_all_trace_log where TRACE_STR like '%Illegal login%' and trace_time >= add_months(now(), -6);\n\n(0 rows)\nUse time:2 ms.\n"
+      },
+      {
+        "stdout": "+--------------+\n|  SLOW_SQL_TIME |\n+--------------+\n|  1000        |\n+--------------+\n\n(1 row)\n"
+      },
+      {
+        "stdout": "SQL>select count(*) as \"慢SQL条数\" from sys_all_slowsql_log;\n\n+--------+\n|  慢SQL条数  |\n+--------+\n|  37      |\n+--------+\n\n(1 rows)\nUse time:1 ms.\n"
+      }
+    ]
+  },
+  "threads": {
+    "parts": [
+      {
+        "stdout": "SQL>select nodeid, type, state, count(*) as \"数量\" from sys_all_thd_status where state > 0 group by nodeid, type, state order by nodeid, count(*) desc;\n\n+--------+------+-------+----+\n|  NODEID  |  TYPE  |  STATE  |  数量  |\n+--------+------+-------+----+\n|  1       |  9     |  2      |  3   |\n|  1       |  9     |  11     |  1   |\n|  2       |  3     |  14     |  2   |\n+--------+------+-------+----+\n\n(3 rows)\nUse time:1 ms.\n"
+      }
+    ]
+  },
+  "access": {
+    "parts": [
+      {
+        "stdout": "SQL>select * from sys_all_black_white_list;\n\n+----+--------------+------+\n|  ID  |  IP            |  TYPE  |\n+----+--------------+------+\n|  1   |  203.0.113.0/24  |  W     |\n+----+--------------+------+\n\n(1 rows)\nUse time:1 ms.\n"
+      },
+      {
+        "stdout": "SQL>select * from sys_all_forbidden_ips;\n\n(0 rows)\nUse time:2 ms.\n"
+      }
+    ]
+  },
+  "acls": {
+    "parts": [
+      {
+        "stdout": "SQL>select d.db_name as \"库名\", gu.user_name as \"授权者\", ru.user_name as \"被授权者\", o.obj_name as \"对象名\", a.object_type as \"对象类型\", a.authority as \"权限值\", a.regrant as \"可否转授\" from sys_acls a ...\n\n+--------+--------+--------+----------+------+-----+------+\n|  库名      |  授权者     |  被授权者    |  对象名       |  对象类型  |  权限值  |  可否转授  |\n+--------+--------+--------+----------+------+-----+------+\n|  PORTAL  |  SYSDBA  |  APP     |  T_ORDER   |  5     |  14   |  0     |\n|  PORTAL  |  SYSDBA  |  REPORT  |  T_ORDER   |  5     |  1    |  0     |\n|  OC      |  SYSDBA  |  APP     |  PKG_SYNC  |  18    |  416  |  1     |\n+--------+--------+--------+----------+------+-----+------+\n\n(3 rows)\nUse time:1 ms.\n"
+      }
+    ]
+  }
+}

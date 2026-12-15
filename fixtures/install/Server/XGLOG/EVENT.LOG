@@ -1,0 +1,5 @@
+2026-10-01 09:00:03.000 [INFO] database start
+2026-10-01 09:00:05.120 [INFO] checkpoint finished
+2026-10-20 07:22:03.010 [INFO] node 3 dead, removed from cluster
+2026-10-20 07:25:41.220 [INFO] node 3 rejoined cluster
+2026-10-20 07:26:02.004 [INFO] database start (node 3)

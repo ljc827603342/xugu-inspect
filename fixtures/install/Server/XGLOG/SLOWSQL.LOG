@@ -1,0 +1,2 @@
+2026-10-20 09:12:31 [SLOW] 3021ms select count(*) from app.t_order where c_date > '2026-01-01';
+2026-10-20 10:03:55 [SLOW] 1832ms select * from app.t_log_detail order by id desc limit 100;

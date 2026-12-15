@@ -1,0 +1,68 @@
+{
+  "_说明": "本文件分两块：「工具参数」记连接与运行选项，「判定阈值」控制报告结论。以下划线开头的键是说明文字，程序会忽略；命令行参数优先于这里的值。",
+  "工具参数": {
+    "_说明": "连接、目录、并发等运行参数。留空表示使用默认行为。",
+    "_ssh_user": "节点间 SSH 登录账号，例如 deployer。留空则使用运行 run.sh 的账号。",
+    "ssh_user": "",
+    "_ssh_port": "节点间 SSH 端口，例如 19136。留空则依次尝试 ~/.ssh/config、22、2222、22222。",
+    "ssh_port": "",
+    "_node_ssh_ports": "各节点端口不同时单独指定，例如 {\"198.51.100.83\": \"19136\"}。",
+    "node_ssh_ports": {},
+    "_node_dirs": "各节点安装目录，自动识别不准时指定，例如 {\"198.51.100.83\": \"/xgudb/XuguDB\"}。",
+    "node_dirs": {},
+    "_install_dir": "数据库安装目录，例如 /xgudb/XuguDB。留空则按进程号推断或自动发现。",
+    "install_dir": "",
+    "_log_dir": "日志目录（XGLOG），留空则按安装目录推断。",
+    "log_dir": "",
+    "_backup_days": "备份有效期天数，默认 3；填 0 表示不限时间。",
+    "backup_days": 3,
+    "_concurrency": "并发采集度，默认 4，最大 8；填 1 表示串行（排查问题时用）。",
+    "concurrency": 4,
+    "_max_runtime": "总时长上限（秒）；0 表示不限制。超时后中止后续检查并出部分报告。",
+    "max_runtime": 0,
+    "_remote_stdin": "远程执行改用 ssh 标准输入下发脚本，口令不进 ssh 命令行。默认 true；目标节点不支持 sh -s 时会自动退回参数形式。",
+    "remote_stdin": true,
+    "_stdin_password": "口令改从标准输入交给 xgconsole，不用 -p，连 execve 参数里都没有。默认 true；控制台不支持时会自动退回 -p 并打印提示。",
+    "stdin_password": true
+  },
+  "判定阈值": {
+    "_说明": "按对象分三组；改哪项填哪项，不填用默认值。分组只便于查找，不影响取值。",
+    "数据库": {
+      "_TRANS_GAP_WARN": "节点间事务号差，超过判警告。反映同步延迟，约等于相差的事务数。",
+      "TRANS_GAP_WARN": 50,
+      "_SESSION_COUNT_WARN": "单节点连接数，超过判警告。",
+      "SESSION_COUNT_WARN": 900,
+      "_SESSION_CONCENTRATE": "单节点连接占比，超过视为分布集中（建议级）。0.5 即 50%。",
+      "SESSION_CONCENTRATE": 0.5,
+      "_SESSION_MEM_WARN_MB": "单个连接的内存占用（MB），超过判警告。",
+      "SESSION_MEM_WARN_MB": 1024,
+      "_MEM_ITEM_WARN_MB": "内存监控项（如各类缓存/池）占用（MB），超过判警告。",
+      "MEM_ITEM_WARN_MB": 1024,
+      "_LONG_TRANSACTION_SECONDS": "事务执行时长（秒），超过判警告。",
+      "LONG_TRANSACTION_SECONDS": 600,
+      "_SGA_PEAK_RATIO_WARN": "SGA 峰值占 max_hash_mem 的比例，达到即警告。0.9 即 90%。",
+      "SGA_PEAK_RATIO_WARN": 0.9,
+      "_TEMP_FILE_WARN_GB": "单个临时表空间文件大小（GB），超过判警告。",
+      "TEMP_FILE_WARN_GB": 10,
+      "_LOCK_WAIT_COUNT_WARN": "同时处于等锁状态的线程数，超过判警告。",
+      "LOCK_WAIT_COUNT_WARN": 10
+    },
+    "日志与备份": {
+      "_LICENSE_WARN_DAYS": "授权剩余天数，不足即警告。",
+      "LICENSE_WARN_DAYS": 30,
+      "_FRAGMENT_RATE_WARN": "表碎片率（%），超过判建议。",
+      "FRAGMENT_RATE_WARN": 50.0,
+      "_SLOW_SQL_COUNT_ADVICE": "慢SQL 记录条数，超过给调优建议。",
+      "SLOW_SQL_COUNT_ADVICE": 10,
+      "_BINLOG_LAG_WARN": "BINLOG 允许落后的变更日志文件数，达到即警告。",
+      "BINLOG_LAG_WARN": 1
+    },
+    "主机": {
+      "_HOST_MEM_WARN": "主机内存使用率（%），超过判警告。",
+      "HOST_MEM_WARN": 90,
+      "_HOST_DISK_WARN": "数据库安装目录所在磁盘的使用率（%），超过判警告。",
+      "HOST_DISK_WARN": 90
+    }
+  },
+  "_备注": "密码不写入本文件。数据库口令在运行时交互输入，或使用 --password 参数。"
+}
